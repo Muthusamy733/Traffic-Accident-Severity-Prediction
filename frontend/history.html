@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Prediction History</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .history-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        
+        .history-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .history-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .date-time {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .severity {
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .slight {
+            color: #16a34a;
+            background: #f0fdf4;
+        }
+        
+        .serious {
+            color: #ea580c;
+            background: #fff7ed;
+        }
+        
+        .fatal {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+        
+        .features-title {
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .feature-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .positive {
+            color: #16a34a;
+            font-weight: bold;
+        }
+        
+        .negative {
+            color: #dc2626;
+            font-weight: bold;
+        }
+        
+        .no-history {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+        }
+        
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 18px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        
+        .back-button:hover {
+            background: #1d4ed8;
+        }
+    
+        body {
+            font-family: "Segoe UI", Inter, Arial, sans-serif;
+            background: radial-gradient(ellipse at 8% 0%, rgba(191,219,254,.42), transparent 32%),
+                        radial-gradient(ellipse at 95% 10%, rgba(224,231,255,.55), transparent 30%), #f3f6fc;
+            color: #15233b;
+        }
+        .history-container { width: min(1100px, 92%); padding: 34px 0 60px; }
+        .history-title { color: #163765; font-size: clamp(28px, 4vw, 38px); letter-spacing: -.03em; }
+        .history-card { border: 1px solid #e5ebf4; border-radius: 18px; box-shadow: 0 10px 28px rgba(28,48,84,.07); transition: transform .18s, box-shadow .18s; }
+        .history-card:hover { transform: translateY(-2px); box-shadow: 0 15px 34px rgba(28,48,84,.1); }
+        .feature-row { border-bottom-color: #edf1f6; gap: 20px; }
+        .back-button { border-radius: 12px; box-shadow: 0 5px 14px rgba(37,99,235,.16); }
+        @media (max-width: 600px) {
+            .history-container { width: 94%; padding-top: 18px; }
+            .history-header { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+            .history-card { padding: 17px; }
+            .feature-row { font-size: 13px; gap: 10px; }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="history-container">
+
+        <a href="/" class="back-button">
+        ← Back to Prediction
+    </a>
+
+        <h1 class="history-title">
+            Prediction History
+        </h1>
+
+        <div id="historyList">
+            <div class="no-history">
+                Loading prediction history...
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        async function loadHistory() {
+
+            try {
+
+                const response = await fetch("/history");
+
+                const data = await response.json();
+
+                const historyList = document.getElementById("historyList");
+
+                if (!data.success) {
+                    historyList.innerHTML =
+                        "<div class='no-history'>Unable to load history.</div>";
+                    return;
+                }
+
+                if (data.history.length === 0) {
+
+                    historyList.innerHTML =
+                        "<div class='no-history'>No prediction history available.</div>";
+
+                    return;
+                }
+
+                historyList.innerHTML = "";
+
+                data.history.reverse().forEach((item) => {
+
+                    let severityClass = "";
+                    let severityLabel = "";
+
+                    if (item.predicted_severity === 1) {
+                        severityClass = "fatal";
+                        severityLabel = "Fatal";
+                    } else if (item.predicted_severity === 2) {
+                        severityClass = "serious";
+                        severityLabel = "Serious";
+                    } else if (item.predicted_severity === 3) {
+                        severityClass = "slight";
+                        severityLabel = "Slight";
+                    }
+
+                    let featuresHTML = "";
+
+                    item.top_features.forEach((feature) => {
+
+                        const value = feature.shap_value;
+
+                        const sign = value >= 0 ? "+" : "";
+
+                        const className =
+                            value >= 0 ? "positive" : "negative";
+
+                        featuresHTML += `
+                    <div class="feature-row">
+
+                        <span>
+                            ${feature.feature}
+                        </span>
+
+                        <span class="${className}">
+                            ${sign}${value.toFixed(4)}
+                        </span>
+
+                    </div>
+                `;
+                    });
+
+                    historyList.innerHTML += `
+
+                <div class="history-card">
+
+                    <div class="history-header">
+
+                        <div class="date-time">
+                            ${item.date_time}
+                        </div>
+
+                        <div class="severity ${severityClass}">
+                            ${item.predicted_severity}
+                            — ${severityLabel}
+                        </div>
+
+                    </div>
+
+                    <h3 class="features-title">
+                        Top Contributing Features
+                    </h3>
+
+                    ${featuresHTML}
+
+                </div>
+
+            `;
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                document.getElementById("historyList").innerHTML =
+                    "<div class='no-history'>Error loading prediction history.</div>";
+
+            }
+
+        }
+
+        loadHistory();
+    </script>
+
+</body>
+
+</html>

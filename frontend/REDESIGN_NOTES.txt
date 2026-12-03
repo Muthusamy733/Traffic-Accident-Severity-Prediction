@@ -1,0 +1,14 @@
+Traffic Accident Prediction UI refresh
+
+Updated visual styling for:
+- Prediction form (frontend/index.html + css/style.css)
+- Dashboard (frontend/dashboard.html)
+- Prediction history (frontend/history.html)
+
+Only CSS and presentation styles were changed. Existing prediction JavaScript,
+API endpoints, model files, and chart data were not intentionally modified.
+
+To use: replace your existing frontend folder with this updated frontend folder
+after keeping a backup. Restart Flask if required, then hard-refresh the browser
+(Ctrl+F5). If your Flask app serves templates/static from different folders,
+copy the corresponding CSS and HTML changes into the files actually served.

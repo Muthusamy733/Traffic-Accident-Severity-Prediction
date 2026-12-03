@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Traffic Accident Severity Prediction</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>Traffic Accident Severity Prediction</h1>
+            <p>Machine Learning & Explainable AI</p>
+            <div class="navigation-buttons">
+                <a href="/history.html" class="nav-button">
+        📜 Prediction History
+    </a>
+
+                <a href="/dashboard.html" class="nav-button">
+        📊 Dashboard
+    </a>
+            </div>
+        </div>
+
+        <div class="form-card">
+
+            <h2>Accident Details</h2>
+
+            <form id="predictionForm">
+
+                <div class="input-group">
+                    <label>Speed Limit</label>
+                    <select id="speed_limit" required>
+                        <option value="">Select Speed Limit</option>
+                        <option value="20">20 mph</option>
+                        <option value="30">30 mph</option>
+                        <option value="40">40 mph</option>
+                        <option value="50">50 mph</option>
+                        <option value="60">60 mph</option>
+                        <option value="70">70 mph</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Number of Vehicles</label>
+                    <input type="number" id="number_of_vehicles" min="1" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Number of Casualties</label>
+                    <input type="number" id="number_of_casualties" min="1" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Day of Week</label>
+                    <select id="day_of_week" required>
+                        <option value="">Select Day</option>
+                        <option value="1">Sunday</option>
+                        <option value="2">Monday</option>
+                        <option value="3">Tuesday</option>
+                        <option value="4">Wednesday</option>
+                        <option value="5">Thursday</option>
+                        <option value="6">Friday</option>
+                        <option value="7">Saturday</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Month</label>
+                    <select id="month" required>
+                        <option value="">Select Month</option>
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Hour</label>
+                    <input type="number" id="hour" min="0" max="23" placeholder="0 - 23" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Road Type</label>
+                    <select id="road_type" required>
+                        <option value="">Select Road Type</option>
+                        <option value="1">Roundabout</option>
+                        <option value="2">One Way Street</option>
+                        <option value="3">Dual Carriageway</option>
+                        <option value="6">Single Carriageway</option>
+                        <option value="7">Slip Road</option>
+                        <option value="9">Unknown</option>
+                        <option value="12">One Way Street / Slip Road</option>
+                        <option value="-1">Data Missing / Out of Range</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>First Road Class</label>
+                    <select id="first_road_class" required>
+                        <option value="">Select Road Class</option>
+                        <option value="1">Motorway</option>
+                        <option value="2">A(M)</option>
+                        <option value="3">A</option>
+                        <option value="4">B</option>
+                        <option value="5">C</option>
+                        <option value="6">Unclassified</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Junction Detail</label>
+                    <select id="junction_detail" required>
+                        <option value="">Select Junction Detail</option>
+                        <option value="0">Not at Junction</option>
+                        <option value="1">Roundabout</option>
+                        <option value="2">Mini-roundabout</option>
+                        <option value="3">T or Staggered Junction</option>
+                        <option value="5">Slip Road</option>
+                        <option value="6">Crossroads</option>
+                        <option value="7">More than 4 Arms</option>
+                        <option value="8">Private Drive</option>
+                        <option value="9">Other Junction</option>
+                        <option value="-1">Unknown</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Junction Control</label>
+                    <select id="junction_control" required>
+                        <option value="">Select Junction Control</option>
+                        <option value="1">Authorised Person</option>
+                        <option value="2">Auto Traffic Signal</option>
+                        <option value="3">Stop Sign</option>
+                        <option value="4">Give Way / Uncontrolled</option>
+                        <option value="-1">Data Missing</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Light Conditions</label>
+                    <select id="light_conditions" required>
+                        <option value="">Select Light Condition</option>
+                        <option value="1">Daylight</option>
+                        <option value="4">Darkness - Lights Lit</option>
+                        <option value="5">Darkness - Lights Unlit</option>
+                        <option value="6">Darkness - No Street Lighting</option>
+                        <option value="7">Darkness - Lighting Unknown</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Weather Conditions</label>
+                    <select id="weather_conditions" required>
+                        <option value="">Select Weather</option>
+                        <option value="1">Fine / No High Winds</option>
+                        <option value="2">Raining / No High Winds</option>
+                        <option value="3">Snowing / No High Winds</option>
+                        <option value="4">Fine / High Winds</option>
+                        <option value="5">Raining / High Winds</option>
+                        <option value="6">Snowing / High Winds</option>
+                        <option value="7">Fog or Mist</option>
+                        <option value="8">Other</option>
+                        <option value="9">Unknown</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Road Surface Conditions</label>
+                    <select id="road_surface_conditions" required>
+                        <option value="">Select Surface Condition</option>
+                        <option value="1">Dry</option>
+                        <option value="2">Wet / Damp</option>
+                        <option value="3">Snow</option>
+                        <option value="4">Frost / Ice</option>
+                        <option value="5">Flood</option>
+                        <option value="9">Unknown</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Urban or Rural Area</label>
+                    <select id="urban_or_rural_area" required>
+                        <option value="">Select Area</option>
+                        <option value="1">Urban</option>
+                        <option value="2">Rural</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Pedestrian Crossing</label>
+                    <select id="pedestrian_crossing" required>
+                        <option value="">Select</option>
+                        <option value="0">None</option>
+                        <option value="1">Zebra</option>
+                        <option value="4">Pelican</option>
+                        <option value="5">Toucan</option>
+                        <option value="7">Central Island</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Carriageway Hazards</label>
+                    <select id="carriageway_hazards" required>
+                        <option value="">Select Hazard</option>
+                        <option value="0">None</option>
+                        <option value="1">Vehicle Load on Road</option>
+                        <option value="2">Involvement with Previous Accident</option>
+                        <option value="3">Involvement with Animal</option>
+                        <option value="7">Other Object on Road</option>
+                        <option value="9">Unknown</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Junction Detail Historic</label>
+                    <input type="number" id="junction_detail_historic" placeholder="Code" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Special Conditions at Site</label>
+                    <select id="special_conditions_at_site" required>
+                        <option value="">Select Condition</option>
+                        <option value="0">None</option>
+                        <option value="1">Auto Traffic Signal Out</option>
+                        <option value="2">Permanent Road Sign / Marking Defective</option>
+                        <option value="3">Roadworks</option>
+                        <option value="4">Road Surface Defective</option>
+                        <option value="5">Oil or Diesel</option>
+                        <option value="6">Mud</option>
+                        <option value="7">Involvement with Bus Stop</option>
+                        <option value="8">Other</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Police Officer Attended</label>
+                    <select id="did_police_officer_attend_scene_of_accident" required>
+                        <option value="">Select</option>
+                        <option value="1">Yes</option>
+                        <option value="2">No</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Trunk Road Flag</label>
+                    <select id="trunk_road_flag" required>
+                        <option value="">Select</option>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="predictButton">
+                    Predict Accident Severity
+                </button>
+
+            </form>
+
+
+            <!-- ================= LOADING ================= -->
+
+            <div id="loading" style="display:none;">
+                <p>Predicting...</p>
+            </div>
+
+
+            <!-- ================= RESULT ================= -->
+
+            <div id="result" style="display:none;">
+
+                <h2>Prediction Result</h2>
+
+                <p>
+                    Predicted Severity:
+                    <span id="predictedSeverity"></span>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>
